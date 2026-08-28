@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - System Authentication</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/png" href="foto/fav-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #1b2326; 
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --gradient-start: #16C47F;
+            --gradient-end: #FFD65A;
+            --color-orange: #FF9D23;
+            --color-red: #F93827;
+            --card-bg-transparent: rgba(39, 51, 56, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --btn-text: #1b2326; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* --- BACKGROUND CAROUSEL --- */
+        .bg-slider {
+            position: absolute;
+            inset: 0;
+            z-index: 0; 
+            opacity: 0.3; 
+            overflow: hidden;
+            pointer-events: none; 
+        }
+        
+        .bg-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: carouselFade 25s infinite ease-in-out; 
+        }
+
+        .bg-slide:nth-child(1) { animation-delay: 0s; }
+        .bg-slide:nth-child(2) { animation-delay: 5s; }
+        .bg-slide:nth-child(3) { animation-delay: 10s; }
+        .bg-slide:nth-child(4) { animation-delay: 15s; }
+        .bg-slide:nth-child(5) { animation-delay: 20s; }
+
+        @keyframes carouselFade {
+            0%   { opacity: 0; transform: scale(1); }
+            4%   { opacity: 1; }
+            20%  { opacity: 1; }
+            24%  { opacity: 0; transform: scale(1.05); } 
+            100% { opacity: 0; }
+        }
+
+        /* --- VISUAL EFFECTS --- */
+        .grain-overlay {
+            position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0.05;
+            background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+        .glow-1 { position: absolute; top: -20%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(22, 196, 127, 0.15) 0%, transparent 70%); z-index: 1; pointer-events: none; border-radius: 50%; }
+        .glow-2 { position: absolute; bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(255, 214, 90, 0.12) 0%, transparent 70%); z-index: 1; pointer-events: none; border-radius: 50%; }
+
+        /* --- LOGIN CARD --- */
+        .login-card {
+            background: var(--card-bg-transparent);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            border: 1px solid var(--card-border);
+            border-radius: 2.5rem;
+            padding: 4rem 3rem;
+            width: 100%;
+            max-width: 420px;
+            z-index: 10;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            text-align: center;
+            opacity: 1; 
+        }
+
+        .entrance-anim {
+            animation: cardEntranceNew 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation-delay: 0.1s;
+        }
+
+        @keyframes cardEntranceNew {
+            0% { opacity: 0; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .login-card.exit-anim {
+            animation: cardExit 0.8s cubic-bezier(0.5, 0, 0, 1) forwards;
+        }
+
+        @keyframes cardExit {
+            to { opacity: 0; transform: scale(1.1); filter: blur(5px); }
+        }
+
+        /* Animasi Error */
+        .shake {
+            animation: shakeForm 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: rgba(249, 56, 39, 0.5) !important;
+        }
+        @keyframes shakeForm {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* --- TYPOGRAPHY & LOGO --- */
+        .logo-box { 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 14px; 
+            object-fit: cover; 
+            display: block; 
+            margin: 0 auto 1.5rem auto; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        h1 { font-weight: 900; font-size: 1.8rem; letter-spacing: -0.04em; margin-bottom: 0.5rem; }
+        .text-gradient { background: linear-gradient(135deg, var(--gradient-start), var(--color-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+        /* --- FORMS --- */
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        .input-group label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--gradient-end); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+        .input-group input { 
+            width: 100%; padding: 1.1rem 1.2rem; background: rgba(0,0,0,0.25); 
+            border: 1px solid var(--card-border); border-radius: 1rem;
+            color: var(--text-main); font-family: 'Inter', sans-serif; font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus { outline: none; border-color: var(--gradient-start); background: rgba(0,0,0,0.4); box-shadow: 0 0 15px rgba(22, 196, 127, 0.2); }
+        .input-group input::placeholder { color: rgba(255, 255, 255, 0.3); font-size: 0.9rem; }
+
+        /* --- BUTTON --- */
+        .btn-submit { 
+            width: 100%; display: inline-block; background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: var(--btn-text); font-weight: 800; font-size: 1.05rem; padding: 1.2rem; border-radius: 3rem; 
+            border: none; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; 
+            margin-top: 1rem;
+        }
+        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(22, 196, 127, 0.4); }
+        
+        .error-msg { color: var(--color-red); font-size: 0.85rem; margin-top: 1rem; min-height: 20px; font-weight: 500; opacity: 0; transition: opacity 0.3s; }
+        .error-msg.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Layer 1: Carousel 5 Foto (30% Opacity) -->
+    <div class="bg-slider">
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\min1.jpeg');"></div>
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\nk.jpeg');"></div>
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\wm.jpeg');"></div>
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\min2.jpeg');"></div>
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\ax.jpeg');"></div>
+        <div class="bg-slide" style="background-image: url('C:\\WEB KENANGAN\\foto\\kkft.jpeg');"></div>
+    </div>
+
+    <!-- Layer 2: Pendaran & Noise -->
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- Layer 3: Login Card (Ditambah class entrance-anim) -->
+    <div class="login-card entrance-anim" id="loginCard">
+        <img src="image_caf921.png" alt="Logo JM" class="logo-box" onerror="this.style.display='none'">
+        
+        <h1>SECUIL <span class="text-gradient">KENANGAN</span></h1>
+        <p class="subtitle">Your time to shine</p>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">User ID</label>
+                <input type="text" id="username" placeholder="Input user id" autocomplete="off" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Input your Password" required>
+            </div>
+
+            <button type="submit" class="btn-submit haptic-btn">Login</button>
+            <div class="error-msg" id="errorMsg">Invalid User ID or Password.</div>
+            <div>  
+                <p class="subtitle">Password dikirim Jeje by PC :p</p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Database User Final (Sangat aman, hanya berisi Hash acak, tidak ada password mentah)
+        const validUsers = {
+            "jeremy": { 
+                hash: "1f52f5363444e54b85f0dce22aa5cf76d4df283a5dbc62e0104cae8955b1c964", //  
+                url: "C:\\WEB KENANGAN\\draft-web\\8826.html"
+            },
+            "angelina": { 
+                hash: "ef871f8486e98183d054bda7d81e1e462f3a0f22a797eb12e725a489355ebe16", // 
+                url: "LINAAA.html" 
+            },
+            "david": { 
+                hash: "db6a7be3bbaba293c849d94951ec163e7932199f5350896e096d1601aaab046d", // 
+                url: "DAAVIID.html" 
+            },
+            "amelia": { 
+                hash: "f49e5a041f3257297cffed0f96eef25d9f9aa29d45c315d96bc747959bfe06eb", // 
+                url: "AAMMELIA.html" 
+            },
+            "geofanie": { 
+                hash: "7c10697c654c8aa76087b4714685c8d0ca1b2a22b1e4c85d5e1d2913a41d9438", // 
+                url: "FANNIEE.html" 
+            },
+            "abel": { 
+                hash: "31b247de87f434217f6be542ebd57b249863bf6c642841d269a72920de8552ec", // 
+                url: "AABEEL.html" 
+            }
+        };
+
+        // Fungsi hashing realtime untuk inputan yang sedang diketik user
+        async function hashPassword(password) {
+            const msgBuffer = new TextEncoder().encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        const form = document.getElementById('loginForm');
+        const card = document.getElementById('loginCard');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Haptic feedback
+        document.querySelector('.haptic-btn').addEventListener('pointerdown', () => {
+            if(navigator.vibrate) navigator.vibrate(40);
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            card.classList.remove('entrance-anim');
+            
+            // Username diubah ke lowercase
+            const user = document.getElementById('username').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+
+            card.classList.remove('shake');
+            errorMsg.classList.remove('show');
+            void card.offsetWidth; 
+
+            // Cek apakah username ada di database
+            if (validUsers.hasOwnProperty(user)) {
+                // Ubah password yang diketik menjadi Hash
+                const hashedInput = await hashPassword(pass);
+                
+                // Bandingkan hasil ketikan dengan Hash asli yang ada di sistem
+                if (hashedInput === validUsers[user].hash) {
+                    // Login Sukses
+                    sessionStorage.setItem('auth_session_jm', 'true');
+                    sessionStorage.setItem('active_user', user);
+                    
+                    const btn = document.querySelector('.btn-submit');
+                    btn.innerText = "Access Granted...";
+                    btn.style.background = "#16C47F";
+                    
+                    card.classList.add('exit-anim');
+                    
+                    setTimeout(() => {
+                        window.location.href = validUsers[user].url;
+                    }, 800);
+                    return; 
+                }
+            }
+
+            // Animasi jika Gagal
+            if(navigator.vibrate) navigator.vibrate([50, 50, 50]); 
+            card.classList.add('shake');
+            errorMsg.classList.add('show');
+        });
+    </script>
+
+    <!-- <script> -->
+        <!-- // Database Mentah (Hanya digunakan saat sistem melakukan inisialisasi) -->
+        <!-- const rawUsers = { -->
+            
+        <!-- }; -->
+
+        <!-- // Objek kosong yang nantinya akan berisi HASH yang benar
+        const validUsers = {};
+
+        // Fungsi hashing realtime dengan Web Crypto API
+        async function hashPassword(password) {
+            const msgBuffer = new TextEncoder().encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Trik ajaib: Hashing otomatis di latar belakang saat web dibuka!
+        window.addEventListener('DOMContentLoaded', async () => {
+            for (let user in rawUsers) {
+                validUsers[user] = {
+                    hash: await hashPassword(rawUsers[user].pass), // Menciptakan hash asli
+                    url: rawUsers[user].url
+                };
+            }
+        });
+
+        const form = document.getElementById('loginForm');
+        const card = document.getElementById('loginCard');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Haptic feedback
+        document.querySelector('.haptic-btn').addEventListener('pointerdown', () => {
+            if(navigator.vibrate) navigator.vibrate(40);
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            card.classList.remove('entrance-anim');
+            
+            // Username diubah ke lowercase (Fitur toLowerCase bekerja di sini)
+            const user = document.getElementById('username').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+
+            card.classList.remove('shake');
+            errorMsg.classList.remove('show');
+            void card.offsetWidth; 
+
+            // Cek apakah username ada
+            if (validUsers.hasOwnProperty(user)) {
+                // Hash password yang diketik pengguna
+                const hashedInput = await hashPassword(pass);
+                
+                // Bandingkan dengan hash asli yang digenerate sistem di awal
+                if (hashedInput === validUsers[user].hash) {
+                    // Login Sukses
+                    sessionStorage.setItem('auth_session_jm', 'true');
+                    sessionStorage.setItem('active_user', user);
+                    
+                    const btn = document.querySelector('.btn-submit');
+                    btn.innerText = "Success...";
+                    btn.style.background = "#16C47F";
+                    
+                    card.classList.add('exit-anim');
+                    
+                    setTimeout(() => {
+                        window.location.href = validUsers[user].url;
+                    }, 800);
+                    return; // Hentikan eksekusi script agar tidak error
+                }
+            }
+
+            // Animasi jika Gagal
+            if(navigator.vibrate) navigator.vibrate([50, 50, 50]); 
+            card.classList.add('shake');
+            errorMsg.classList.add('show');
+        }); -->
+    <!-- </script> -->
+</body>
+</html>

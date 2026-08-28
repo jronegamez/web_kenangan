@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id" style="scroll-behavior: smooth;">
+<head>
+    <!-- Keamanan Sesi -->
+    <script>
+    // Hanya izinkan jika sudah login DAN namanya adalah 'geofanie'
+    if (sessionStorage.getItem('auth_session_jm') !== 'true' || sessionStorage.getItem('active_user') !== 'geofanie') {
+        window.location.replace('index.html'); 
+    }
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web - Geofanie Ayori Susanto.</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/png" href="foto/fav-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;800;900&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palet Warna Terbaru */
+            --bg-color: #1b2326; 
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            
+            --gradient-start: #16C47F;
+            --gradient-end: #FFD65A;
+            
+            --color-orange: #FF9D23;
+            --color-red: #F93827;
+            
+            --card-bg: #273338; 
+            --card-bg-transparent: rgba(39, 51, 56, 0.95);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --nav-bg: rgba(27, 35, 38, 0.85);
+            
+            --btn-text: #1b2326; 
+        }
+
+        /* Light Mode Override */
+        body.light-theme {
+            --bg-color: #f4f6f5;
+            --text-main: #1b2326;
+            --text-muted: rgba(27, 35, 38, 0.7);
+            --card-bg: #ffffff;
+            --card-bg-transparent: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(27, 35, 38, 0.1);
+            --nav-bg: rgba(244, 246, 245, 0.9);
+            --btn-text: #1b2326;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.8s ease, color 0.8s ease;
+        }
+
+        /* Progress Bar Gradien */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0;
+            height: 4px; background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            width: 0%; z-index: 9999; border-radius: 0 4px 4px 0;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Reveal Animation */
+        .reveal-element {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal-element.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* Toast Easter Egg */
+        .toast {
+            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+            background: var(--nav-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--gradient-start); color: var(--text-main);
+            padding: 1rem 2rem; border-radius: 50px; z-index: 9999;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(22, 196, 127, 0.3);
+            transition: bottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); pointer-events: none;
+        }
+        .toast.show { bottom: 40px; }
+
+        /* Subtle Grain Overlay */
+        .grain-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; opacity: 0.05;
+            background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+        body.light-theme .grain-overlay { mix-blend-mode: multiply; opacity: 0.1; }
+
+        /* Soft Radial Glows */
+        .glow-1 { position: fixed; top: -20%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(22, 196, 127, 0.12) 0%, rgba(27, 35, 38, 0) 70%); z-index: -1; pointer-events: none; border-radius: 50%; }
+        .glow-2 { position: fixed; bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(255, 214, 90, 0.1) 0%, rgba(27, 35, 38, 0) 70%); z-index: -1; pointer-events: none; border-radius: 50%; }
+
+        /* Typography */
+        h1, h2, h3 { font-weight: 900; letter-spacing: -0.04em; }
+        .text-gradient { background: linear-gradient(135deg, var(--gradient-start), var(--color-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .label { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gradient-end); margin-bottom: 1rem; display: inline-block; }
+        .subtitle-serif { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.2rem, 3vw, 1.6rem); color: var(--text-muted); margin-top: 0.5rem; }
+
+        /* NAVBAR STICKY */
+        .navbar { position: sticky; top: 0; z-index: 1000; background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--card-border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; transition: background-color 0.8s ease, border-color 0.8s ease; }
+        .nav-brand { display: flex; align-items: center; gap: 1rem; text-decoration: none; cursor: pointer; }
+        .logo-box { background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem; color: var(--btn-text); }
+        .brand-name { font-weight: 800; font-size: 1.25rem; color: var(--text-main); letter-spacing: -0.03em; transition: color 0.8s ease; }
+        /* .nav-links { display: flex; gap: 2.5rem; align-items: center; } */
+        .nav-links { 
+           display: flex; 
+            gap: 2.5rem; 
+            align-items: center; 
+            position: absolute; 
+            left: 50%; 
+            transform: translateX(-50%); 
+        }
+        .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main); text-decoration: none; transition: color 0.3s ease; }
+        .nav-links a:hover { color: var(--gradient-start); }
+        .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+        .btn-pill { background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: var(--btn-text); font-weight: 800; font-size: 0.9rem; padding: 0.7rem 1.8rem; border-radius: 50px; text-decoration: none; transition: transform 0.3s ease, box-shadow 0.3s ease; border: none; cursor: pointer; }
+        .btn-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(22, 196, 127, 0.4); }
+
+        /* HERO SCROLL ANIMATION SECTION */
+        .hero-scroll-container { height: 250vh; position: relative; }
+        .hero-sticky-content { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; max-width: 1300px; margin: 0 auto; padding: 100px 2rem 0 2rem; gap: 4rem; }
+        .hero-col-left { flex: 1; }
+        .hero-badge { display: inline-flex; align-items: center; padding: 0.5rem 1.2rem; background: var(--card-bg-transparent); border: 1px solid var(--card-border); border-radius: 50px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .giant-title { font-size: clamp(3rem, 7vw, 108px); line-height: 1; margin-bottom: 2rem; }
+        .hero-col-left p { font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--text-muted); max-width: 90%; margin-bottom: 3rem; font-weight: 400; }
+        .btn-large { display: inline-block; background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: var(--btn-text); font-weight: 800; font-size: 1.1rem; padding: 1.2rem 2.5rem; border-radius: 3rem; text-decoration: none; transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
+        .btn-large:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(22, 196, 127, 0.4); }
+
+        /* 3D CARD CONTAINER */
+        .hero-col-right { flex: 1; display: flex; justify-content: center; align-items: center; perspective: 1200px; }
+        .card-3d { width: 100%; max-width: 420px; aspect-ratio: 4/5; position: relative; transform-style: preserve-3d; transition: transform 0.1s linear; cursor: grab; }
+        .card-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 2.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; }
+        .card-front { background: linear-gradient(135deg, #16C47F 0%, #a2e8c9 25%, #FFD65A 50%, #a2e8c9 75%, #16C47F 100%); background-size: 200% 200%; animation: shimmer 4s infinite linear; border: 2px solid rgba(255,255,255,0.4); }
+        @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .card-front h2 { font-size: 4rem; color: var(--btn-text); mix-blend-mode: overlay; opacity: 0.8; }
+        .card-back { background-color: var(--card-bg); background-size: cover; background-position: center; background-image: url('C:\\WEB KENANGAN\\foto-fanie\\fanie-back.jpg'); transform: rotateY(180deg); border: 1px solid var(--card-border); }
+        .floating-stat { position: absolute; background: rgba(27, 35, 38, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 1rem 1.5rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 0.3rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateZ(30px); }
+        .stat-1 { top: -20px; left: -30px; animation: float 4s ease-in-out infinite; }
+        .stat-2 { bottom: -20px; right: -30px; animation: float 4s ease-in-out infinite 1s; }
+        .stat-num { font-weight: 900; font-size: 1.5rem; color: var(--gradient-start); line-height: 1; }
+        .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); text-transform: uppercase; }
+        @keyframes float { 0%, 100% { transform: translateY(0) translateZ(30px); } 50% { transform: translateY(-10px) translateZ(30px); } }
+
+        /* TIMELINE USAHA SECTION */
+        .timeline-section { padding: 4rem 2rem 3rem 2rem; position: relative; z-index: 11; }
+        .timeline-container { max-width: 1200px; margin: 0 auto; }
+        .timeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; }
+        
+        .tilt-card-wrapper { perspective: 1000px; display: flex; cursor: pointer; }
+        .tilt-card { width: 100%; position: relative; border-radius: 2.5rem; overflow: hidden; background-color: var(--card-bg); transform-style: preserve-3d; transition: transform 0.1s ease; min-height: 520px;}
+        .tilt-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(transparent, transparent, var(--gradient-start), var(--color-orange), transparent); animation: spinBorder 4s linear infinite; z-index: 0; opacity: 0.8; }
+        @keyframes spinBorder { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .spotlight-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.15), transparent 40%); mix-blend-mode: overlay; }
+        .tilt-card-inner { position: absolute; inset: 2px; background: var(--card-bg-transparent); border-radius: 2.4rem; z-index: 1; padding: 2.5rem; display: flex; flex-direction: column; overflow: hidden; }
+        .card-bg-year { position: absolute; top: -20px; right: -20px; font-size: 8rem; font-weight: 900; color: rgba(255,255,255,0.03); line-height: 1; user-select: none; z-index: 0; }
+        body.light-theme .card-bg-year { color: rgba(0,0,0,0.03); }
+        .tilt-card-inner > * { position: relative; z-index: 1; transform: translateZ(20px); }
+        .timeline-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; border-radius: 50px; display: inline-block; margin-bottom: 1.5rem; align-self: flex-start; }
+        .timeline-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .tilt-card-inner h3 { font-size: 1.8rem; margin-bottom: 1rem; }
+        .tilt-card-inner p { color: var(--text-muted); font-size: 1rem; flex-grow: 1; margin-bottom: 2rem; }
+        .timeline-result { margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+        .res-label { color: var(--text-muted); }
+        .res-profit { color: var(--gradient-start); font-weight: 700; }
+        .res-fail { color: var(--color-red); font-weight: 700; }
+        .res-lesson { font-style: italic; color: var(--color-orange); }
+        
+        .featured-card-wrapper { grid-column: 1 / -1; }
+        .tilt-card.featured { background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); transform: scale(0.9) translateY(50px); opacity: 0; filter: blur(15px); transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1.2s ease, filter 1.2s ease; }
+        .tilt-card.featured::before { display: none; }
+        .tilt-card.featured .tilt-card-inner { background: transparent; inset: 0; color: var(--btn-text); }
+        .tilt-card.featured .timeline-result { border-color: rgba(27, 35, 38, 0.2); }
+        .tilt-card.featured .res-label { color: rgba(27, 35, 38, 0.8); }
+        .tilt-card.featured .res-profit { color: var(--btn-text); font-weight: 900; }
+        .tilt-card.featured.revealed { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); box-shadow: 0 30px 60px rgba(22, 196, 127, 0.3); }
+
+        /* GALLERY SECTION */
+        .gallery-section { padding: 8rem 2rem 2rem 2rem; }
+        .gallery-header { text-align: center; margin-bottom: 4rem; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+        .gallery-item { position: relative; aspect-ratio: 1 / 1; border-radius: 2.5rem; overflow: hidden; border: 1px solid var(--card-border); transition: border-color 0.8s ease; cursor: pointer; }
+        .gallery-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .gallery-item:hover .gallery-img { transform: scale(1.1); }
+        .gallery-caption { position: absolute; bottom: 1.5rem; left: 1.5rem; background: rgba(39, 51, 56, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 0.7rem 1.5rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); color: #ffffff; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; text-transform: uppercase; pointer-events: none; }
+
+        /* ANOTHER PHOTOS SECTION */
+        .another-photos-section { padding: 2rem 0 8rem 0; overflow: hidden; }
+        .carousel-container { display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2rem; scrollbar-width: none; }
+        .carousel-container::-webkit-scrollbar { display: none; } 
+        .carousel-slide { flex: 0 0 auto; width: clamp(280px, 50vw, 400px); aspect-ratio: 4/3; scroll-snap-align: center; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid var(--card-border); }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .carousel-slide:hover img { transform: scale(1.05); }
+        .geo-caption { text-align: right; max-width: 1200px; margin: 1rem auto 0 auto; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-style: italic; font-size: 0.9rem; padding-right: 2rem; }
+
+        /* MANIFESTO SECTION (SCROLL LOCK / STICKY) */
+        .manifesto-scroll-container { height: 250vh; position: relative; }
+        .manifesto-sticky-content { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0 2rem; overflow: hidden; }
+        .manifesto-panel { background: var(--card-bg-transparent); backdrop-filter: blur(20px); border: 1px solid var(--card-border); border-radius: 3rem; padding: clamp(3rem, 5vw, 6rem) clamp(2rem, 5vw, 4rem); text-align: center; max-width: 1200px; width: 100%; margin: 0 auto; box-shadow: 0 30px 60px rgba(0,0,0,0.2); transition: background-color 0.8s ease, border-color 0.8s ease; }
+        .kinetic-text { font-size: clamp(1.1rem, 2vw, 1.7rem); line-height: 1.8; margin-bottom: 2.5rem; color: var(--text-muted); font-weight: 500; }
+        .k-word { display: inline-block; opacity: 0; filter: blur(12px); transform: translateY(20px); transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .k-word.visible { opacity: 1; filter: blur(0); transform: translateY(0); }
+        .closing-statement { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 900; color: var(--text-main); margin-top: 4rem; margin-bottom: 0; line-height: 1.3; }
+        .k-word.highlight-glow { background: linear-gradient(135deg, var(--gradient-start), var(--color-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .k-word.highlight-glow.visible { filter: drop-shadow(0 0 15px rgba(22, 196, 127, 0.6)); }
+
+        /* 3D WARP TUNNEL SECTION */
+        .warp-scroll-container { height: 300vh; position: relative; background: #13191c; }
+        body.light-theme .warp-scroll-container { background: #13191c; }
+        .warp-sticky-content { position: sticky; top: 0; height: 100vh; overflow: hidden; perspective: 1200px; display: flex; align-items: center; justify-content: center; }
+        .tunnel { position: absolute; inset: 0; transform-style: preserve-3d; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .tunnel-ring { position: absolute; width: 80vw; height: 80vw; max-width: 1000px; max-height: 1000px; border: 2px solid rgba(22, 196, 127, 0.3); border-radius: 50%; box-shadow: 0 0 50px rgba(255, 214, 90, 0.1), inset 0 0 50px rgba(22, 196, 127, 0.2); opacity: 0; transform: translateZ(-3000px); }
+        .warp-center { position: relative; z-index: 10; text-align: center; transform: translateZ(-4000px) scale(0.5); opacity: 0; filter: blur(20px); }
+        .warp-number { font-size: clamp(5rem, 12vw, 12rem); font-weight: 900; line-height: 1; margin: 0; text-shadow: 0 0 40px rgba(22, 196, 127, 0.5); display: flex; align-items: center; justify-content: center; gap: 0.5rem;}
+        .plus-minus { font-size: 0.6em; margin-bottom: 0.5rem; }
+        .warp-caption { font-family: 'JetBrains Mono', monospace; font-size: clamp(1rem, 2vw, 1.5rem); color: rgba(255, 255, 255, 0.7); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 1rem; }
+        .confetti-particle { position: absolute; width: 12px; height: 12px; border-radius: 2px; z-index: 9999; pointer-events: none; }
+
+        /* 3D TIME TUNNEL SECTION */
+        .time-tunnel-container { height: 600vh; position: relative; background-color: #13191c; z-index: 10; }
+        .time-tunnel-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; perspective: 800px; display: flex; align-items: center; justify-content: center; }
+        .tunnel-rail { position: absolute; top: 50%; left: 50%; width: 2px; height: 12000px; background: linear-gradient(to top, rgba(22, 196, 127, 0), var(--color-orange), var(--gradient-start), rgba(22, 196, 127, 0)); box-shadow: 0 0 15px var(--gradient-start); transform-origin: top center; }
+        .rail-left { transform: translate3d(-35vw, 150px, -10000px) rotateX(90deg); }
+        .rail-right { transform: translate3d(35vw, 150px, -10000px) rotateX(90deg); }
+        .time-tunnel-world { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+        
+        .tunnel-item { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s linear, visibility 0.2s linear; }
+        .tunnel-year { font-size: clamp(4rem, 10vw, 8rem); font-weight: 900; line-height: 1; color: rgba(255,255,255,0.05); -webkit-text-stroke: 2px rgba(255,255,255,0.5); text-shadow: 0 0 30px rgba(22, 196, 127, 0.3); }
+        .tunnel-polaroid { background: #fff; padding: 10px 10px 40px 10px; border-radius: 4px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(22, 196, 127, 0.2); width: clamp(200px, 30vw, 350px); transform: rotate(-3deg); transition: transform 0.3s ease; }
+        .tunnel-polaroid:nth-child(even) { transform: rotate(4deg); }
+        .tunnel-polaroid img { width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border: 1px solid #eee; }
+        
+        /* FINAL FRAME (HANYA THE JOURNEY + PROFIL CARD) */
+        .tunnel-final-frame {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translateZ(-10000px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; width: 100vw; padding: 0 2rem;
+        }
+        .final-text-top h2 { font-size: clamp(3rem, 7vw, 5.5rem); margin: 0; text-shadow: 0 0 50px rgba(22, 196, 127, 0.4); text-align: center; color: #fff; }
+        
+        .final-content-wrapper {
+            display: flex; flex-direction: column; align-items: center; gap: 2rem;
+            width: 100%; max-width: 600px; position: relative;
+        }
+
+        .final-profile-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 1.5rem; padding: 2.5rem; width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            color: var(--text-main); text-align: left;
+            display: flex; flex-direction: column; justify-content: center;
+            clip-path: inset(0 100% 0 0); 
+            transition: clip-path 0.8s cubic-bezier(0.25, 1, 0.5, 1); 
+        }
+        .final-profile-card.reveal-active { clip-path: inset(0 0 0 0); }
+
+        .profile-header { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.2em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; text-transform: uppercase; }
+        .p-icon { color: var(--color-orange); font-size: 1.2rem; }
+        .p-name { font-size: clamp(1.8rem, 4vw, 2.2rem); font-weight: 800; margin-bottom: 0.5rem; line-height: 1.2; }
+        .p-role { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--gradient-end); letter-spacing: 0.15em; margin-bottom: 1.5rem; text-transform: uppercase; }
+        .p-divider { border: none; height: 1px; background: var(--card-border); margin-bottom: 1.5rem; width: 100%; }
+        .p-desc { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* REMEMBER SECTION (ANIMASI BERDASARKAN SCROLLBAR) */
+        .remember-section { padding: 8rem 2rem 2rem 2rem; text-align: center; position: relative; z-index: 12; overflow: hidden; }
+        .remember-photo-wrapper { 
+            max-width: 900px; margin: 0 auto; border-radius: 1.5rem; overflow: hidden; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4); border: 1px solid var(--card-border); 
+            position: relative; aspect-ratio: 16/9; /* Gambar dibuat lebar horizontal */
+        }
+        .remember-photo-wrapper img { 
+            width: 100%; height: 100%; object-fit: cover; 
+            transform-origin: center; 
+            /* Animasi akan dikendalikan oleh JS agar terikat dengan scroll */
+            transition: transform 0.1s linear; 
+        }
+
+        /* CLOSING SECTION */
+        /* buat footer yang .closing-section */
+        .closing-section { padding: 4rem 2rem 3rem 2rem; position: relative; z-index: 12; }
+        .closing-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70vw; height: 70vw; background: radial-gradient(circle, rgba(22, 196, 127, 0.12) 0%, transparent 60%); z-index: -1; pointer-events: none; border-radius: 50%; }
+        .closing-panel { background: var(--card-bg-transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--card-border); border-radius: 3rem; padding: clamp(3rem, 5vw, 6rem) clamp(2rem, 5vw, 4rem); max-width: 900px; margin: 0 auto; box-shadow: 0 30px 60px rgba(0,0,0,0.2); text-align: center; transition: background-color 0.8s ease, border-color 0.8s ease; }
+        .closing-title { font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 2rem; line-height: 1.2; font-weight: 900; }
+        .closing-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--text-muted); line-height: 1.8; }
+        .heart-icon { color: var(--color-red); display: inline-block; animation: heartbeat 1.5s infinite; font-size: 1.2em; vertical-align: middle; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        
+        /* --- ANIMASI FADE IN KHUSUS CLOSING SECTION --- */
+        /* 1. Kondisi Awal (Transparan & agak ke bawah) */
+        .closing-title {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        
+        .closing-text {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+        }
+
+        /* 2. Kondisi Akhir (Muncul bertahap saat di-scroll) */
+        .closing-panel.is-visible .closing-title {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.3s; /* Judul muncul lebih awal */
+        }
+
+        .closing-panel.is-visible .closing-text {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.9s; /* Pesan muncul perlahan setelah judul */
+        }
+
+        /* MINIMALIST FOOTER */
+        .minimal-footer { border-top: 1px solid var(--card-border); padding: 2rem; background-color: transparent; position: relative; z-index: 12; transition: border-color 0.8s ease; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.9rem; }
+        .footer-left { font-family: 'Inter', sans-serif; }
+        .footer-right { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        /* Mengurangi Animasi bagi preferensi OS */
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .reveal-element { opacity: 1 !important; transform: none !important; transition: none !important; }
+            .tilt-card::before, .card-front, .stat-1, .stat-2 { animation: none !important; }
+            .time-tunnel-world, .warp-center { transform: none !important; }
+            .tunnel-ring { transform: none !important; opacity: 1 !important; border-color: var(--gradient-start); }
+            .final-profile-card { clip-path: inset(0 0 0 0) !important; }
+            .heart-icon { animation: none !important; }
+        }
+
+        /* RESPONSIVE LAYOUT */
+        @media (max-width: 992px) {
+            .hero-sticky-content { flex-direction: column; justify-content: center; gap: 1.5rem; padding-top: 80px; }
+            .hero-col-left { padding-top: 0; text-align: center; }
+            .hero-badge { margin: 0 auto 1rem auto; }
+            .giant-title { font-size: clamp(2.5rem, 9vw, 4rem); margin-bottom: 1rem; }
+            .hero-col-left p { margin: 0 auto 1.5rem auto; font-size: 1rem; max-width: 95%; }
+            .card-3d { max-width: 240px; }
+            .card-front h2 { font-size: 3rem; }
+            .floating-stat { padding: 0.6rem 1rem; }
+            .stat-num { font-size: 1.2rem; }
+            .stat-label { font-size: 0.65rem; }
+            .stat-1 { top: -10px; left: -15px; }
+            .stat-2 { bottom: -10px; right: -15px; }
+            .nav-links { display: none; }
+            .timeline-section { padding-top: 4rem; }
+            .tunnel-final-frame { gap: 1rem; padding-top: 60px; }
+            .final-content-wrapper { gap: 1rem; }
+            .final-profile-card { padding: 1.5rem; }
+        }
+        @media (max-width: 768px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; gap: 1rem; text-align: center; }
+            .remember-photo-wrapper { aspect-ratio: 4/3; } /* Lebih mengotak di HP */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress" class="scroll-progress"></div>
+    
+    <!-- Toast Easter Egg -->
+    <div id="toast" class="toast">✨ Selamat Purna Tugas ✨</div>
+
+    <!-- Background Elements -->
+    <div class="grain-overlay"></div>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+
+    <!-- Sticky Navbar -->
+    <nav class="navbar reveal-element">
+        <a href="#about" class="nav-brand">
+            <div class="logo-box">GAS</div>
+            <span class="brand-name">Geofanie Ayori Susanto.</span>
+        </a>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#timeline">Timeline</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#time-tunnel">Journey</a>
+        </div>
+        <div class="nav-right">
+            <!-- <a href="#closing" class="btn-pill haptic-btn">Thank You</a> -->
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-scroll-container" id="about">
+        <div class="hero-sticky-content">
+            <div class="hero-col-left">
+                <div class="hero-badge reveal-element">Desain Komunikasi Visual &middot; Fakultas Teknologi dan Desain</div>
+                <h1 class="giant-title reveal-element">CAPTURE <br><span class="text-gradient">EVERYTHING</span></h1>
+                <p class="reveal-element">Mahasiswa Desain Komunikasi Visual angkatan 23 Fakultas Teknologi dan Desain di Universitas Ma Chung. Sebagai Komisi Kemahasiswaan yang kinerja dan aktivitas dari Himpunan Prodi, selama 3 tahun berdedikasi dalam mendampingi rapat HMP FTD dan PIC Editor BPM FTD.</p>
+                <a href="#timeline" class="btn-large haptic-btn reveal-element">Follow Fanie's journey</a>
+            </div>
+            <div class="hero-col-right reveal-element">
+                <div class="card-3d haptic-btn" id="flip-card">
+                    <div class="card-face card-front">
+                        <h2>GAS</h2>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="floating-stat stat-1">
+                            <span class="stat-num">CEKREK</span>
+                            <span class="stat-label">PDD Abadi</span>
+                        </div>
+                        <div class="floating-stat stat-2">
+                            <span class="stat-num">3th</span>
+                            <span class="stat-label">Komisi Kemahasiswaan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE USAHA (BUSINESS GRID) -->
+    <section class="timeline-section" id="timeline">
+        <div class="timeline-container">
+            <div class="timeline-grid">
+                
+                <div class="tilt-card-wrapper" id="v-2024">
+                    <div class="tilt-card haptic-btn">
+                        <div class="spotlight-overlay"></div>
+                        <div class="tilt-card-inner">
+                            <span class="card-bg-year">24</span>
+                            <span class="timeline-tag">#BPM Muda</span>
+                            <div class="timeline-icon">👥</div>
+                            <h3>BPM Muda 2023</h3>
+                            <p>Diterima di Komisi Kemahasiswaan BPM FTD (dulunya FST) dengan ketua pertama Kak Yohanvi dan dialihkan ke Kak Ami sebagai perintis BPM FTD.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tilt-card-wrapper" id="v-2025-a">
+                    <div class="tilt-card haptic-btn">
+                        <div class="spotlight-overlay"></div>
+                        <div class="tilt-card-inner">
+                            <span class="card-bg-year">25</span>
+                            <span class="timeline-tag">#Ketua FT 2025</span>
+                            <div class="timeline-icon">💬</div>
+                            <h3>Forum Terbuka</h3>
+                            <p>Forum Terbuka adalah wadah bagi mahasiswa menampung aspirasi, saran dan banyak hal yang akan disampaikan ke atasan, diketuai langsung oleh Ce Fanie.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tilt-card-wrapper">
+                    <div class="tilt-card haptic-btn">
+                        <div class="spotlight-overlay"></div>
+                        <div class="tilt-card-inner">
+                            <span class="card-bg-year">26</span>
+                            <span class="timeline-tag">#Anggota Acara Benchmark 2026</span>
+                            <div class="timeline-icon">📊</div>
+                            <h3>Benchmark</h3>
+                            <p>Panitia terakhir di proker bersama angkatan 24 dan 25, sudah mengatur konsep acara dengan baik dalam Benchmark maupun di Get To Know..</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="container gallery-section" id="gallery">
+        <div class="gallery-header reveal-element">
+            <span class="label">Bingkai Memori</span>
+            <h2 style="font-size: clamp(2.5rem, 5vw, 4rem);">MOMEN <span class="text-gradient">VISUAL</span></h2>
+            <p class="subtitle-serif">Captured in the flow of time and rhythm.</p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item reveal-element haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\proker\regen2026.JPG" alt="regen26" class="gallery-img">
+                <div class="gallery-caption">Regen BPM FTD 2026</div>
+            </div>
+            <div class="gallery-item reveal-element haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\proker\etp2026.JPG" alt="etp26" class="gallery-img">
+                <div class="gallery-caption">ETP BPM FTD 2026</div>
+            </div>
+            <div class="gallery-item reveal-element haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\proker\gtk2026.JPG" alt="gtk2026" class="gallery-img">
+                <div class="gallery-caption">Get To Know 2026</div>
+            </div>
+            <div class="gallery-item reveal-element haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\proker\gtk2024.JPG" alt="gtk2024" class="gallery-img">
+                <div class="gallery-caption">Get To Know 2024</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANOTHER PHOTOS SECTION -->
+    <section class="another-photos-section" id="another-photos">
+        <div class="gallery-header reveal-element">
+            <span class="label">Momen Lainnya</span>
+            <h2 style="font-size: clamp(2rem, 4vw, 3rem);">ANOTHER <span class="text-gradient">PHOTOS</span></h2>
+        </div>
+        <div class="carousel-container reveal-element">
+            <div class="carousel-slide haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\kkft.jpeg" alt="Foto Forum Terbuka TIF 2024">
+            </div>
+            <div class="carousel-slide haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\kktugu1.jpg" alt="Foto Komkem Tugu">
+            </div>
+            <div class="carousel-slide haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\ax.jpeg" alt="Foto AlfaX">
+            </div>
+            <div class="carousel-slide haptic-btn">
+                <img src="C:\WEB KENANGAN\foto\wm.jpeg" alt="Foto Wizzmie">
+            </div>
+            <div class="carousel-slide haptic-btn">
+                <img src="C:\WEB KENANGAN\foto-fanie\tambahan.JPG" alt="Foto Fanie di GTK2024">
+            </div>
+        </div>
+        
+    </section>
+
+    <!-- Manifesto Section (SCROLL LOCK / STICKY) -->
+    <section class="manifesto-scroll-container" id="manifesto">
+        <div class="manifesto-sticky-content">
+            <div class="manifesto-panel reveal-element">
+                <p class="kinetic-text">
+                    <span class="k-word">Halo</span> <span class="k-word">Ce</span> <span class="k-word">Fanie,</span> <span class="k-word">akhirnya</span> <span class="k-word">udah</span> <span class="k-word">sampai</span> <span class="k-word">di</span> <span class="k-word">titik</span> <span class="k-word">ini,</span> <span class="k-word">🥲</span> <span class="k-word">udah</span> <span class="k-word">purna</span> <span class="k-word">tugas,</span> <span class="k-word">aku</span> <span class="k-word">ucapin</span> <span class="k-word">selamat</span> <span class="k-word">purna</span> <span class="k-word">tugas,</span> <span class="k-word">semoga</span> <span class="k-word">dedikasi</span> <span class="k-word">yang</span> <span class="k-word">udah</span> <span class="k-word">diberikan</span> <span class="k-word">di</span> <span class="k-word">BPM</span> <span class="k-word">FTD</span> <span class="k-word">ini</span> <span class="k-word">berguna</span> <span class="k-word">dan</span> <span class="k-word">dapat</span> <span class="k-word">di</span> <span class="k-word">improve</span> <span class="k-word">dari</span> <span class="k-word">tahun</span> <span class="k-word">ke</span> <span class="k-word">tahun,</span> <span class="k-word">mungkin</span> <span class="k-word">bakal</span> <span class="k-word">kerasa</span> <span class="k-word">'kehilangan'</span> <span class="k-word">tapi</span> <span class="k-word">semua</span> <span class="k-word">dedikasi</span> <span class="k-word">dan</span> <span class="k-word">kontribusinya</span> <span class="k-word">tetap</span> <span class="k-word">ada</span> <span class="k-word">di</span> <span class="k-word">sini</span>
+                    
+                    <span class="k-word">Semangat & Sukses</span> <span class="k-word">terus</span> <span class="k-word">buat</span> <span class="k-word">Ce Fanie</span> <span class="k-word">di</span> <span class="k-word">luar</span> <span class="k-word">sana,</span> <span class="k-word">jangan</span> <span class="k-word">lupain</span> <span class="k-word">kita-kita</span> <span class="k-word">ya!</span>
+                </p>
+                <p class="kinetic-text closing-statement">
+                    <span class="k-word">Tugas</span> <span class="k-word">kita</span> <span class="k-word">bukan</span> <span class="k-word">sekadar</span> <span class="k-word">mengikuti</span> <span class="k-word">masa</span> <span class="k-word">depan,</span> <br>
+                    <span class="k-word highlight-glow">KITA</span> <span class="k-word highlight-glow">YANG</span> <span class="k-word highlight-glow">MENCIPTAKANNYA.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D Warp Tunnel & Achievement Section -->
+    <section class="warp-scroll-container reveal-element" id="achievement">
+        <div class="warp-sticky-content">
+            <div class="tunnel" id="tunnel-container"></div>
+            <div class="warp-center" id="warp-center">
+                <h2 class="warp-number text-gradient" id="warp-counter-container">
+                    <span class="plus-minus">&plusmn;</span> <span id="warp-counter">0.00</span>
+                </h2>
+                <p class="warp-caption">Tahun Dedikasi dalam BPM FTD</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D Time Tunnel Section -->
+    <section class="time-tunnel-container reveal-element" id="time-tunnel">
+        <div class="time-tunnel-sticky">
+            <div class="time-tunnel-world" id="time-tunnel-world">
+                <div class="tunnel-rail rail-left"></div>
+                <div class="tunnel-rail rail-right"></div>
+                
+                <!-- 2024 -->
+                <div class="tunnel-item" data-z="-1000" style="transform: translate3d(-25vw, -10vh, -1000px);">
+                    <div class="tunnel-year">2024</div>
+                </div>
+                <div class="tunnel-item" data-z="-2500" style="transform: translate3d(20vw, 10vh, -2500px);">
+                    <div class="tunnel-polaroid">
+                        <img src="C:\WEB KENANGAN\foto-fanie\fanie24.jpg" alt="2024 Fanie">
+                    </div>
+                </div>
+
+                <!-- 2025 -->
+                <div class="tunnel-item" data-z="-4000" style="transform: translate3d(25vw, -5vh, -4000px);">
+                    <div class="tunnel-year">2025</div>
+                </div>
+                <div class="tunnel-item" data-z="-5500" style="transform: translate3d(-20vw, 15vh, -5500px);">
+                    <div class="tunnel-polaroid">
+                        <img src="C:\WEB KENANGAN\foto-fanie\fanie25.jpg" alt="2025 Fanie">
+                    </div>
+                </div>
+
+                <!-- 2026 -->
+                <div class="tunnel-item" data-z="-7000" style="transform: translate3d(-30vw, -15vh, -7000px);">
+                    <div class="tunnel-year text-gradient" style="-webkit-text-stroke:0;">2026</div>
+                </div>
+                <div class="tunnel-item" data-z="-8500" style="transform: translate3d(25vw, 5vh, -8500px);">
+                    <div class="tunnel-polaroid" style="transform: rotate(3deg);">
+                        <img src="C:\WEB KENANGAN\foto-fanie\fanie26.jpg" alt="2026 Fanie">
+                    </div>
+                </div>
+
+                <!-- Titik Terdalam: Final Frame -->
+                <div class="tunnel-final-frame" style="transform: translate(-50%, -50%) translateZ(-10000px);">
+                    <div class="final-text-top">
+                        <h2>THE <span class="text-gradient">JOURNEY</span></h2>
+                    </div>
+                    
+                    <div class="final-content-wrapper">
+                        <!-- Kartu Profil yang muncul dengan Wipe Solid -->
+                        <div class="final-profile-card" id="profile-reveal">
+                            <div class="profile-header">
+                                <span class="p-icon">✦</span> PROFIL
+                            </div>
+                            <h3 class="p-name">Geofanie Ayori Susanto</h3>
+                            <div class="p-role">BPM FTD / Komisi Kemahasiswaan</div>
+                            <hr class="p-divider">
+                            <p class="p-desc">Haechan tiada duanya..."</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION BARU: DO YOU REMEMBER THIS? -->
+    <section class="remember-section reveal-element" id="remember">
+        <div class="gallery-header">
+            <span class="label">Nostalgia</span>
+            <h2 class="text-gradient" style="font-size: clamp(2.5rem, 5vw, 4rem);">DO YOU REMEMBER THIS?</h2>
+        </div>
+        <div class="remember-photo-wrapper haptic-btn reveal-element">
+            <!-- Gambar diberi ID untuk trigger animasi JS berdasarkan scrollbar -->
+            <img id="remember-photo" src="C:\WEB KENANGAN\foto-fanie\fanie-m.jpeg" alt="Kenangan Fanie">
+        </div>
+    </section>
+
+    <!-- CLOSING SECTION -->
+    <section class="closing-section" id="closing">
+        <div class="closing-glow"></div>
+        <div class="closing-panel reveal-element">
+            <h2 class="closing-title">Dibuat penuh cinta <br> oleh <span class="text-gradient">Jeremy Marcellino L.</span><span class="heart-icon">💚</span></h2>
+            <p class="closing-text">
+                "Selamat purna tugas Ce Faniee, semangat magangnyaa, segera seminar, apalagi semhas wkkwkw, terus cepet-cepet wisuda... jangan pusing-pusing teross klo ngerjain TA, bisa-bisa pasti bisa, bisa gila dikit hehe.. Ditunggu hasil karyanya di pameran Estencele nyaa... semangatt always!!"
+            </p>
+            <p class="closing-text">
+                <span class="text-gradient">"Leading with Integrity, Serving with Heart.."</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer Minimalis -->
+    <footer class="minimal-footer reveal-element">
+        <div class="footer-content">
+            <div class="footer-left">
+                &copy; 2026 Jeremy Marcellino L.
+            </div>
+            <div class="footer-right">
+                Built with care &middot; Malang, ID
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Utama -->
+    <script>
+        /* --- SCROLL TO TOP ON REFRESH --- */
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+        window.addEventListener('load', () => { window.scrollTo(0, 0); });
+
+        /* --- PROGRESS BAR LOGIC --- */
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (window.scrollY / docHeight) * 100;
+            document.getElementById('scroll-progress').style.width = scrollPercent + "%";
+        });
+
+        /* --- STAGGERED REVEAL ANIMATION --- */
+        const revealObserver = new IntersectionObserver((entries) => {
+            let delay = 0;
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('is-visible'), delay);
+                    delay += 100; revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.05, rootMargin: "0px 0px -50px 0px" });
+        // Mengecualikan kartu timeline agar selalu tampil
+        document.querySelectorAll('.reveal-element:not(.tilt-card-wrapper)').forEach(el => revealObserver.observe(el));
+
+        /* --- HAPTIC FEEDBACK --- */
+        document.querySelectorAll('.haptic-btn').forEach(btn => {
+            btn.addEventListener('pointerdown', () => { if(navigator.vibrate) navigator.vibrate(40); });
+        });
+
+        /* --- EASTER EGG (Pull-to-refresh) --- */
+        let touchStartY = 0; let isAtTop = false;
+        window.addEventListener('touchstart', (e) => {
+            if(window.scrollY === 0) { isAtTop = true; touchStartY = e.touches[0].clientY; } else { isAtTop = false; }
+        }, {passive: true});
+        window.addEventListener('touchend', (e) => {
+            if(isAtTop && window.scrollY === 0) {
+                let touchEndY = e.changedTouches[0].clientY;
+                if (touchEndY - touchStartY > 120) { fireGlobalConfetti(); showToast(); }
+            }
+        }, {passive: true});
+
+        function showToast() {
+            const toast = document.getElementById('toast'); toast.classList.add('show');
+            if(navigator.vibrate) navigator.vibrate([30, 50, 30]);
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        function fireGlobalConfetti() {
+            const colors = ['#16C47F', '#FFD65A', '#FF9D23', '#F93827'];
+            for(let i = 0; i < 80; i++) {
+                const conf = document.createElement('div'); conf.className = 'confetti-particle';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left = Math.random() * 100 + 'vw'; conf.style.top = '-20px';
+                conf.style.position = 'fixed'; conf.style.zIndex = '9999'; document.body.appendChild(conf);
+
+                const duration = 2000 + Math.random() * 3000;
+                const tx = (Math.random() - 0.5) * 500; const ty = window.innerHeight + 100; const rot = Math.random() * 720;
+                const anim = conf.animate([ { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 }, { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg)`, opacity: 0 } ], { duration: duration, easing: 'cubic-bezier(.25, .8, .25, 1)' });
+                anim.onfinish = () => conf.remove();
+            }
+        }
+
+        /* --- HERO FLIP LOGIC --- */
+        window.addEventListener('scroll', () => {
+            const container = document.querySelector('.hero-scroll-container'); const card = document.getElementById('flip-card');
+            const rect = container.getBoundingClientRect(); const scrollEnd = - (rect.height - window.innerHeight); 
+            if (rect.top <= 0 && rect.top >= scrollEnd) {
+                card.style.transform = `rotateY(${ (rect.top / scrollEnd) * 180 }deg)`;
+            } else if (rect.top > 0) { card.style.transform = `rotateY(0deg)`;
+            } else if (rect.top < scrollEnd) { card.style.transform = `rotateY(180deg)`; }
+        });
+
+        /* --- TIMELINE TILT & SPOTLIGHT --- */
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`); card.style.setProperty('--mouse-y', `${y}px`);
+                const rotX = ((y - rect.height / 2) / (rect.height / 2)) * -8; const rotY = ((x - rect.width / 2) / (rect.width / 2)) * 8;
+                card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                if(card.classList.contains('featured') && card.classList.contains('revealed')) { card.style.transform = `scale(1) translateY(0)`; } 
+                else { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; }
+            });
+        });
+
+        /* --- FEATURED CARD REVEAL --- */
+        const featCard = document.getElementById('featured-venture');
+        if(featCard) new IntersectionObserver((es, obs) => { es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('revealed'); obs.unobserve(e.target); }})}, { threshold: 0.4 }).observe(featCard);
+
+        /* --- THEME SWITCHER (Gallery) --- */
+        new IntersectionObserver((es) => { es.forEach(e => document.body.classList.toggle('light-theme', e.isIntersecting)); }, { threshold: 0.3 }).observe(document.getElementById('gallery'));
+
+        /* --- MANIFESTO KINETIC TEXT (SCROLL LOCK TRIGGER) --- */
+        const manifestoScrollCont = document.querySelector('.manifesto-scroll-container');
+        const manifestoPanel = document.querySelector('.manifesto-panel');
+        let manifestoTriggered = false;
+
+        window.addEventListener('scroll', () => {
+            if (!manifestoScrollCont) return;
+            const rect = manifestoScrollCont.getBoundingClientRect();
+            if (rect.top <= window.innerHeight * 0.2 && !manifestoTriggered) {
+                manifestoTriggered = true;
+                manifestoPanel.querySelectorAll('.k-word').forEach((w, i) => {
+                    w.style.transitionDelay = `${i * 35}ms`; 
+                    w.classList.add('visible');
+                });
+            }
+            if (rect.top > window.innerHeight) {
+                manifestoTriggered = false;
+                manifestoPanel.querySelectorAll('.k-word').forEach((w) => {
+                    w.style.transitionDelay = '0ms';
+                    w.classList.remove('visible');
+                });
+            }
+        });
+
+        /* --- WARP TUNNEL & ACHIEVEMENT (ANGKA DESIMAL) --- */
+        const wTCont = document.getElementById('tunnel-container'); const wCont = document.querySelector('.warp-scroll-container'); const wCent = document.getElementById('warp-center'); const wCount = document.getElementById('warp-counter');
+        const targetNum = 3.00; 
+        let hasCounted = false; const rings = [];
+        for(let i=0; i<8; i++) { let r = document.createElement('div'); r.className='tunnel-ring'; wTCont.appendChild(r); rings.push(r); }
+
+        function explodeWarpConfetti() {
+            const colors = ['#16C47F', '#FFD65A', '#ffffff']; const box = document.querySelector('.warp-sticky-content');
+            for(let i=0; i<100; i++) {
+                const conf = document.createElement('div'); conf.className='confetti-particle'; conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left='50%'; conf.style.top='50%'; box.appendChild(conf);
+                const angle = Math.random() * Math.PI * 2; const vel = 150 + Math.random() * 400; const tx = Math.cos(angle)*vel; const ty = Math.sin(angle)*vel - 100; const rot = Math.random()*720;
+                conf.animate([{ transform:'translate(-50%, -50%) scale(1) rotate(0deg)', opacity:1 }, { transform:`translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0) rotate(${rot}deg)`, opacity:0 }], { duration: 1500+Math.random()*1000, easing: 'cubic-bezier(.25, .8, .25, 1)' }).onfinish = () => conf.remove();
+            }
+        }
+        function animCounter(t) {
+            let c=0; const dur=1000; const int=20; const step=t/(dur/int);
+            const timer = setInterval(() => { 
+                c+=step; 
+                if(c>=t){ c=t; clearInterval(timer); explodeWarpConfetti(); } 
+                wCount.innerText = c.toFixed(2); 
+            }, int);
+        }
+
+        window.addEventListener('scroll', () => {
+            const r = wCont.getBoundingClientRect(); const s = window.innerHeight; const e = -(r.height - s);
+            if (r.top <= s && r.top >= e) {
+                let prog = Math.max(0, Math.min(1, (s - r.top)/(s - e)));
+                rings.forEach((ring, i) => {
+                    let rP = (prog * 4 + (i/8)) % 1; let z = (rP*4500)-4000; let op = rP<0.1 ? rP*10 : (rP>0.8 ? (1-rP)*5 : 1);
+                    ring.style.transform = `translateZ(${z}px)`; ring.style.opacity = op*0.7; 
+                });
+                
+                let lockPoint = 0.2;
+                if (prog <= lockPoint) {
+                    let nP = prog / lockPoint; let zN = (nP*4000)-4000; let bl = (1-nP)*20; 
+                    wCent.style.transform = `translateZ(${zN}px) scale(${0.5+(nP*0.5)})`; wCent.style.filter = `blur(${bl}px)`; wCent.style.opacity = nP;
+                    if(prog < 0.1 && hasCounted) { hasCounted=false; wCount.innerText="0.00"; } 
+                } else {
+                    wCent.style.transform = `translateZ(0px) scale(1)`; wCent.style.filter = `blur(0px)`; wCent.style.opacity = 1;
+                    if(!hasCounted) { hasCounted=true; animCounter(targetNum); }
+                }
+            }
+        });
+
+        /* --- TIME TUNNEL LOGIC: BUG FADE & STACK DIPERBAIKI --- */
+        const tSect = document.querySelector('.time-tunnel-container'); 
+        const tWorld = document.getElementById('time-tunnel-world');
+        const profileCardReveal = document.getElementById('profile-reveal');
+        const tunnelItems = document.querySelectorAll('.time-tunnel-world > .tunnel-item');
+
+        window.addEventListener('scroll', () => {
+            const rect = tSect.getBoundingClientRect();
+            const start = 0; 
+            const end = - (rect.height - window.innerHeight);
+
+            if (rect.top <= start && rect.top >= end) {
+                let p = (rect.top - start) / (end - start); 
+                
+                let zProgress = Math.min(1, p / 0.85);
+                let currentZ = zProgress * 10000;
+                tWorld.style.transform = `translateZ(${currentZ}px)`;
+
+                tunnelItems.forEach(item => {
+                    let itemZ = 0;
+                    let transformStr = item.style.transform;
+                    let match = transformStr.match(/translate3d\([^,]+,\s*[^,]+,\s*(-?\d+)px\)/);
+                    if (match && match[1]) {
+                        itemZ = parseInt(match[1]);
+                    }
+
+                    let distanceToCamera = Math.abs(currentZ + itemZ);
+
+                    if (currentZ > Math.abs(itemZ)) {
+                        item.style.opacity = '0';
+                        item.style.visibility = 'hidden';
+                    } else if (distanceToCamera < 1500) {
+                        let fadeOp = distanceToCamera / 1500;
+                        item.style.opacity = fadeOp.toString();
+                        item.style.visibility = 'visible';
+                    } else {
+                        item.style.opacity = '1';
+                        item.style.visibility = 'visible';
+                    }
+                });
+
+                if (p > 0.80) {
+                    profileCardReveal.classList.add('reveal-active');
+                } else {
+                    profileCardReveal.classList.remove('reveal-active');
+                }
+
+            } else if (rect.top > start) {
+                tWorld.style.transform = `translateZ(0px)`;
+                profileCardReveal.classList.remove('reveal-active');
+                tunnelItems.forEach(item => { 
+                    item.style.opacity = '1'; 
+                    item.style.visibility = 'visible';
+                });
+            } else if (rect.top < end) {
+                tWorld.style.transform = `translateZ(10000px)`;
+                profileCardReveal.classList.add('reveal-active');
+                tunnelItems.forEach(item => { 
+                    item.style.opacity = '0'; 
+                    item.style.visibility = 'hidden';
+                });
+            }
+        });
+
+        /* --- REMEMBER PHOTO (PARALLAX ZOOM OUT) SINKRON DENGAN SCROLL --- */
+        const rememberPhoto = document.getElementById('remember-photo');
+        const rememberSection = document.getElementById('remember');
+
+        window.addEventListener('scroll', () => {
+            if (!rememberSection || !rememberPhoto) return;
+            const rect = rememberSection.getBoundingClientRect();
+            const wHeight = window.innerHeight;
+            
+            // Cek jika elemen berada di dalam viewport layar
+            if (rect.top < wHeight && rect.bottom > 0) {
+                // Kalkulasi progress scroll: 0 (baru masuk dari bawah) hingga 1 (keluar ke atas)
+                let progress = 1 - Math.max(0, Math.min(1, rect.bottom / (wHeight + rect.height)));
+                
+                // Efek Scale Down: Gambar mengecil perlahan dari 1.3x menjadi 1.0x
+                let scale = 1.3 - (progress * 0.3);
+                rememberPhoto.style.transform = `scale(${scale})`;
+            }
+        });
+
+        // Script Login 
+        const currentUser = sessionStorage.getItem('active_user');
+        console.log("Yang sedang buka web ini adalah: " + currentUser);
+    </script>
+</body>
+</html>
